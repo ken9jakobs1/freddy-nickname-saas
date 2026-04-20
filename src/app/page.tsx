@@ -1,66 +1,90 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useEffect, useState } from "react";
+
+const firstParts = [
+  "Freddy",
+  "Fredi",
+  "Noorie",
+  "Fredo",
+  "Frodo",
+  "Nori",
+  "Frebby",
+  "Noodle",
+];
+
+const secondParts = [
+  "Moonbeam",
+  "Snugglebug",
+  "Starpuff",
+  "Honeydrop",
+  "Gigglefox",
+  "Cloudberry",
+  "Cuddlesprout",
+  "Sparklebean",
+];
+
+const AUTO_GENERATE_INTERVAL_MS = 2 * 60 * 1000;
+
+function buildNickname(): string {
+  const first = firstParts[Math.floor(Math.random() * firstParts.length)];
+  const second = secondParts[Math.floor(Math.random() * secondParts.length)];
+  return `${first} ${second}`;
+}
 
 export default function Home() {
+  const [nickname, setNickname] = useState<string>(() => buildNickname());
+
+  const hasNickname = nickname.length > 0;
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      // Only rotate when a nickname is currently shown.
+      setNickname((currentNickname) =>
+        currentNickname.length > 0 ? buildNickname() : currentNickname
+      );
+    }, AUTO_GENERATE_INTERVAL_MS);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="page-shell">
+      <section className="hero-card" aria-labelledby="hero-title">
+        <p className="eyebrow">Frederik Noor Nickname Studio</p>
+        <h1 id="hero-title">Generate a cute nickname in one click</h1>
+        <p className="hero-copy">
+          Tap the button to create a playful nickname for Frederik Noor.
+        </p>
+
+        <div className="button-row" role="group" aria-label="Nickname actions">
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => setNickname(buildNickname())}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Generate nickname
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => setNickname("")}
+            disabled={!hasNickname}
           >
-            Documentation
-          </a>
+            Reset nickname
+          </button>
         </div>
-      </main>
-    </div>
+
+        <div className="result-panel" aria-live="polite">
+          {hasNickname ? (
+            <p>
+              New nickname: <strong>{nickname}</strong>
+            </p>
+          ) : (
+            <p>No nickname yet. Click the generate button to begin.</p>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }
